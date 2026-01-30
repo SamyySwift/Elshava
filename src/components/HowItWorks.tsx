@@ -1,115 +1,111 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { useRef } from 'react';
 
 const steps = [
-    {
-        num: "01",
-        title: "Consultation",
-        desc: "We analyze your specific requirements, constraints, and objectives."
-    },
-    {
-        num: "02",
-        title: "Strategy",
-        desc: "Our team designs a tailored logistical or travel plan to maximize efficiency."
-    },
-    {
-        num: "03",
-        title: "Execution",
-        desc: "Seamless implementation with 24/7 support and real-time monitoring."
-    },
-    {
-        num: "04",
-        title: "Analysis",
-        desc: "Post-operation reporting and optimization for future engagements."
-    }
+  {
+    title: "Consultation",
+    desc: "We analyze your specific requirements, constraints, and objectives to understand your unique needs and deliver tailored solutions."
+  },
+  {
+    title: "Strategy",
+    desc: "Our team designs a comprehensive logistical or travel plan to maximize efficiency, minimize costs, and ensure seamless execution."
+  },
+  {
+    title: "Execution",
+    desc: "Seamless implementation with 24/7 support and real-time monitoring throughout the journey, ensuring everything runs perfectly."
+  },
+  {
+    title: "Analysis",
+    desc: "Post-operation reporting and optimization insights for continuous improvement and enhanced future performance."
+  }
 ];
 
 export default function HowItWorks() {
-    const sectionRef = useRef(null);
-    const lineRef = useRef(null);
-    const stepsRef = useRef<HTMLDivElement[]>([]);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"]
+  });
 
-    useEffect(() => {
-        const ctx = gsap.context(() => {
-            // Line draws down
-            gsap.from(lineRef.current, {
-                scaleY: 0,
-                transformOrigin: "top",
-                ease: "none",
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 70%",
-                    end: "bottom 80%",
-                    scrub: true
-                }
-            });
+  const xParallax = useTransform(scrollYProgress, [0, 1], ["50%", "-50%"]);
+  const smoothX = useSpring(xParallax, { stiffness: 50, damping: 20 });
 
-            // Steps fade in
-            stepsRef.current.forEach((step, i) => {
-                gsap.from(step, {
-                    opacity: 0,
-                    x: i % 2 === 0 ? -50 : 50,
-                    duration: 1,
-                    scrollTrigger: {
-                        trigger: step,
-                        start: "top 80%",
-                        end: "top 60%",
-                        scrub: 1
-                    }
-                });
-            });
+  return (
+    <section ref={containerRef} className="min-h-screen bg-[#251e1d] text-white py-32 md:py-40 px-6 md:px-12 relative overflow-hidden z-20">
+      
+      {/* Parallax Background Text */}
+      <motion.div 
+        style={{ x: smoothX }}
+        className="absolute top-1/2 left-0 -translate-y-1/2 whitespace-nowrap pointer-events-none opacity-[0.03] select-none"
+      >
+        <h2 className="text-[30vw] tracking-tighter leading-none font-display text-white">
+          PROCESS PROCESS PROCESS
+        </h2>
+      </motion.div>
 
-        }, sectionRef);
+      <div className="max-w-7xl mx-auto relative z-10">
+        <motion.h2 
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          className="text-4xl md:text-8xl lg:text-9xl font-bold mb-32 md:mb-48 tracking-tighter text-center md:text-left font-display"
+        >
+          SEAMLESS <br/> <span className="text-white/20">EXECUTION.</span>
+        </motion.h2>
 
-        return () => ctx.revert();
-    }, []);
+        <div className="flex flex-col gap-24 md:gap-32">
+          {steps.map((step, i) => (
+            <StepItem key={i} title={step.title} desc={step.desc} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
-    const addToRefs = (el: HTMLDivElement | null) => {
-        if (el && !stepsRef.current.includes(el)) {
-            stepsRef.current.push(el);
-        }
-    };
+function StepItem({ title, desc, index }: { title: string, desc: string, index: number }) {
+    const itemRef = useRef<HTMLDivElement>(null);
+    const { scrollYProgress } = useScroll({
+        target: itemRef,
+        offset: ["start end", "center center", "end start"]
+    });
+
+    const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1, 0.8]);
+    const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0]);
+    const ySkew = useTransform(scrollYProgress, [0, 1], [10, -10]);
+    const brightness = useTransform(scrollYProgress, [0, 0.5, 1], ["brightness(0.3)", "brightness(1)", "brightness(0.3)"]);
 
     return (
-        <section className="py-24 md:py-40 overflow-hidden bg-bgWarm" ref={sectionRef}>
-            <div className="container mx-auto px-4">
-                <h2 className="font-display text-[clamp(2rem,4vw,3.5rem)] mb-20 text-center text-textMain">
-                    The Process
-                </h2>
-                
-                <div className="relative max-w-[1000px] mx-auto py-8">
-                    {/* Continuous Line */}
-                    <div 
-                        className="absolute left-4 md:left-1/2 top-0 bottom-0 w-[2px] bg-black/10 -translate-x-1/2 z-0" 
-                        ref={lineRef} 
-                    />
-
-                    {steps.map((step, index) => (
-                        <div 
-                            key={index} 
-                            className={`relative flex items-center w-full mb-16 last:mb-0 z-10 ${index % 2 !== 0 ? 'md:justify-end' : 'md:justify-start'} justify-start`} 
-                            ref={addToRefs}
-                        >
-                            {/* Step Content */}
-                            <div className={`w-full md:w-[45%] p-8 bg-white border border-black/5 rounded-2xl shadow-sm relative ml-12 md:ml-0 ${index % 2 !== 0 ? 'md:text-left' : 'md:text-right md:text-left-mobile'}`}>
-                                <span className="block font-display text-accent text-5xl opacity-20 font-bold mb-2">
-                                    {step.num}
-                                </span>
-                                <h3 className="text-2xl font-display mb-4 text-black">{step.title}</h3>
-                                <p className="text-black/60 leading-relaxed font-body">
-                                    {step.desc}
-                                </p>
-                            </div>
-
-                            {/* Dot */}
-                            <div className="absolute left-4 md:left-1/2 w-4 h-4 bg-accent rounded-full -translate-x-1/2 border-4 border-bgWarm" />
-                        </div>
-                    ))}
-                </div>
+        <motion.div 
+            ref={itemRef}
+            style={{ 
+                scale, 
+                opacity, 
+                filter: brightness,
+                rotateX: ySkew 
+            }}
+            className={`w-full max-w-4xl flex flex-col ${index % 2 === 0 ? 'ml-0' : 'ml-auto text-right'} group`}
+        >
+            <div className="border-l-2 border-white/10 group-even:border-l-0 group-even:border-r-2 pl-8 group-even:pr-8 group-even:pl-0 py-4">
+                <span className="text-xs font-bold tracking-[0.5em] text-white/40 mb-4 block uppercase font-display">
+                    0{index + 1} // STEP
+                </span>
+                <h3 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tight font-display uppercase text-white">
+                    {title}
+                </h3>
+                <p className="text-lg md:text-xl lg:text-2xl text-white/60 max-w-xl leading-relaxed group-even:ml-auto font-body">
+                    {desc}
+                </p>
             </div>
-        </section>
+            
+            {/* Visual Line Accent */}
+            <motion.div 
+                className="h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent w-full mt-8"
+                style={{ scaleX: scrollYProgress }}
+            />
+        </motion.div>
     );
 }
