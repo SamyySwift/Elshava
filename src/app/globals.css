@@ -1,0 +1,51 @@
+@import url(https://db.onlinewebfonts.com/c/22b4c73e6141de7c9937f42cb58bdb4b?family=GT+America+Expanded+Bold);
+@import url(https://db.onlinewebfonts.com/c/7499e6db8c3194992131b7d2309f992a?family=GT+America+Expanded+Regular);
+
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+
+:root {
+  --primary: #000000;
+  --secondary: #ffffff;
+  --accent: #d4af37; /* Gold for premium feel */
+  --bg-warm: #fffbf5;
+  --text-main: #1a1a1a;
+  --border: #e0e0e0;
+
+  /* Typography */
+  --font-display: "GT America Expanded Bold", sans-serif;
+  --font-body: "GT America Expanded Regular", sans-serif;
+  --letter-spacing-extended: -0.01em;
+}
+
+[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #0a0a0a;
+  --muted: #1a1a1a;
+  --muted-foreground: #a0a0a0;
+  --border: #333333;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    max-width: 100vw;
+    overflow-x: hidden;
+    font-family: var(--font-body);
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  [data-theme="dark"] body {
+    background-color: #0a0a0a;
+    color: #ffffff;
+  }
+}
